@@ -531,4 +531,7 @@ class THE_LOGS(
         logs = self.get_logs()
         # for 
         return 'Spell not found'
-    
+
+    def get_combat_logs(self, s: int, f: int):
+        logs_slice = self.LOGS[s:f]
+        return get_combat_logs(logs_slice)

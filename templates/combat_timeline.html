@@ -1,0 +1,203 @@
+{% extends "layout_report.html" %}
+
+{% block add_css_file %}
+<link rel="stylesheet" type="text/css" href="/static/combat_timeline.css">
+{% endblock add_css_file %}
+
+{% block scripts_head %}
+<script src="/static/combat_timeline.js" defer></script>
+{% endblock scripts_head %}
+
+{% block the_main %}
+<main>
+    <div class="combat-timeline-container">
+        <!-- Selector de jefes y segmentos -->
+        <div class="segment-selector">
+            <div class="selector-group">
+                <label for="boss-select">Jefe:</label>
+                <select id="boss-select">
+                    <option value="">Todo el log</option>
+                    {% for boss_name, segments in boss_segments.items() %}
+                    <option value="{{ boss_name }}" {% if boss_name == current_boss %}selected{% endif %}>
+                        {{ boss_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="selector-group">
+                <label for="segment-select">Intento:</label>
+                <select id="segment-select" {% if not current_boss %}disabled{% endif %}>
+                    <option value="">Seleccionar intento...</option>
+                    {% if current_boss and boss_segments[current_boss] %}
+                        {% for segment in boss_segments[current_boss] %}
+                        <option value="{{ segment.index }}" {% if segment.index|string == current_segment %}selected{% endif %}>
+                            Intento {{ segment.index + 1 }} ({{ segment.type }}) - {{ segment.duration }}s
+                        </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Panel de filtros -->
+        <div class="filter-panel">
+            <div class="filter-group">
+                <label for="type-filter">Tipo:</label>
+                <select id="type-filter">
+                    <option value="">Todos</option>
+                    <optgroup label="Daño">
+                        <option value="SPELL_DAMAGE">SPELL_DAMAGE</option>
+                        <option value="SPELL_PERIODIC_DAMAGE">SPELL_PERIODIC_DAMAGE</option>
+                        <option value="RANGE_DAMAGE">RANGE_DAMAGE</option>
+                        <option value="SWING_DAMAGE">SWING_DAMAGE</option>
+                        <option value="ENVIRONMENTAL_DAMAGE">ENVIRONMENTAL_DAMAGE</option>
+                    </optgroup>
+                    <optgroup label="Curación">
+                        <option value="SPELL_HEAL">SPELL_HEAL</option>
+                        <option value="SPELL_PERIODIC_HEAL">SPELL_PERIODIC_HEAL</option>
+                    </optgroup>
+                    <optgroup label="Auras">
+                        <option value="SPELL_AURA_APPLIED">SPELL_AURA_APPLIED</option>
+                        <option value="SPELL_AURA_APPLIED_DOSE">SPELL_AURA_APPLIED_DOSE</option>
+                        <option value="SPELL_AURA_REMOVED">SPELL_AURA_REMOVED</option>
+                        <option value="SPELL_AURA_REMOVED_DOSE">SPELL_AURA_REMOVED_DOSE</option>
+                    </optgroup>
+                    <optgroup label="Lanzamientos">
+                        <option value="SPELL_CAST_START">SPELL_CAST_START</option>
+                        <option value="SPELL_CAST_SUCCESS">SPELL_CAST_SUCCESS</option>
+                    </optgroup>
+                    <optgroup label="Fallos">
+                        <option value="SPELL_MISSED">SPELL_MISSED</option>
+                        <option value="SWING_MISSED">SWING_MISSED</option>
+                        <option value="RANGE_MISSED">RANGE_MISSED</option>
+                    </optgroup>
+                    <optgroup label="Control">
+                        <option value="SPELL_DISPEL">SPELL_DISPEL</option>
+                        <option value="SPELL_STEAL">SPELL_STEAL</option>
+                        <option value="SPELL_AURA_DISPELLED">SPELL_AURA_DISPELLED</option>
+                        <option value="SPELL_INTERRUPT">SPELL_INTERRUPT</option>
+                    </optgroup>
+                    <optgroup label="Poder">
+                        <option value="SPELL_ENERGIZE">SPELL_ENERGIZE</option>
+                        <option value="SPELL_DRAIN">SPELL_DRAIN</option>
+                    </optgroup>
+                    <optgroup label="Otros">
+                        <option value="UNIT_DIED">UNIT_DIED</option>
+                        <option value="PARTY_KILL">PARTY_KILL</option>
+                        <option value="SPELL_SUMMON">SPELL_SUMMON</option>
+                        <option value="SPELL_CREATE">SPELL_CREATE</option>
+                        <option value="SPELL_RESURRECT">SPELL_RESURRECT</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="source-filter">Origen:</label>
+                <input type="text" id="source-filter" placeholder="Filtrar por origen...">
+            </div>
+            
+            <div class="filter-group">
+                <label for="target-filter">Objetivo:</label>
+                <input type="text" id="target-filter" placeholder="Filtrar por objetivo...">
+            </div>
+            
+            <div class="filter-group">
+                <label for="spell-filter">Habilidad:</label>
+                <input type="text" id="spell-filter" placeholder="Filtrar por habilidad...">
+            </div>
+            
+            <button id="clear-filters" class="filter-button">Limpiar Filtros</button>
+        </div>
+
+        <!-- Tabla de eventos -->
+        <div class="combat-log-container">
+            <div class="combat-log-events">
+                {% for event in events.events %}
+                    <div class="event-line">
+                        <span class="timestamp">[{{ event.timestamp }}]</span>
+                        
+                        {% if event.source_guid.startswith('0x07') %}
+                            <span class="player-name source">{{ event.source }}</span>
+                        {% else %}
+                            <span class="npc-name source">{{ event.source }}</span>
+                        {% endif %}
+
+                        {% if event.type.startswith('SPELL') or event.type.startswith('RANGE') %}
+                            {% set school = event.school if event.school else '0x1' %}
+                            <span class="spell-name school-{{ school }}">{{ event.spell }}</span>
+                        {% elif event.type == 'SWING_DAMAGE' %}
+                            <span class="spell-name school-0x1">{{ event.spell }}</span>
+                        {% else %}
+                            <span class="spell-name">{{ event.spell }}</span>
+                        {% endif %}
+
+                        {% if event.target_guid.startswith('0x07') %}
+                            <span class="player-name target">{{ event.target }}</span>
+                        {% else %}
+                            <span class="npc-name target">{{ event.target }}</span>
+                        {% endif %}
+
+                        {% if event.amount is not none %}
+                            {% set is_target_player = event.target_guid.startswith('0x07') %}
+                            {% set is_critical = event.critical == '1' %}
+                            {% set is_heal = event.type in ['SPELL_HEAL', 'SPELL_PERIODIC_HEAL'] %}
+                            
+                            <span class="amount {% if is_heal %}heal{% elif is_target_player %}player{% else %}npc{% endif %} {% if is_critical %}critical{% endif %}">
+                                {% if is_critical %}*{% endif %}{{ event.amount }}{% if is_critical %}*{% endif %}
+                            </span>
+
+                            {% set extras = [] %}
+                            {% if event.absorbed and event.absorbed != '0' %}
+                                {% set extras = extras + ['A: ' ~ event.absorbed] %}
+                            {% endif %}
+                            {% if event.resisted and event.resisted != '0' %}
+                                {% set extras = extras + ['R: ' ~ event.resisted] %}
+                            {% endif %}
+                            {% if event.blocked and event.blocked != '0' %}
+                                {% set extras = extras + ['B: ' ~ event.blocked] %}
+                            {% endif %}
+                            {% if event.overkill and event.overkill != '0' %}
+                                {% set extras = extras + ['O: ' ~ event.overkill] %}
+                            {% endif %}
+
+                            {% if extras %}
+                                <span class="extra">({{ extras|join(', ') }})</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Controles de paginación -->
+        <div class="pagination-controls">
+            <div class="pagination-info">
+                Mostrando {{ events.pagination.events_per_page }} eventos de {{ events.pagination.total_events }} 
+                (Página {{ events.pagination.current_page }} de {{ events.pagination.total_pages }})
+            </div>
+            <div class="pagination-buttons">
+                <button id="first-page" class="page-button" {% if not events.pagination.has_prev %}disabled{% endif %}>
+                    ⟨⟨ Primera
+                </button>
+                <button id="prev-page" class="page-button" {% if not events.pagination.has_prev %}disabled{% endif %}>
+                    ⟨ Anterior
+                </button>
+                <div class="page-input-group">
+                    <input type="number" id="page-input" 
+                           value="{{ events.pagination.current_page }}" 
+                           min="1" 
+                           max="{{ events.pagination.total_pages }}">
+                    <span>de {{ events.pagination.total_pages }}</span>
+                </div>
+                <button id="next-page" class="page-button" {% if not events.pagination.has_next %}disabled{% endif %}>
+                    Siguiente ⟩
+                </button>
+                <button id="last-page" class="page-button" {% if not events.pagination.has_next %}disabled{% endif %}>
+                    Última ⟩⟩
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock the_main %} 

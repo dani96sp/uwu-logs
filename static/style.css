@@ -673,6 +673,18 @@ td {
   background-clip: padding-box;
 }
 
+#combat-logs {
+  width: 100%;
+  border-collapse: collapse;
+}
+#combat-logs th, #combat-logs td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+#combat-logs th {
+  background-color: #f2f2f2;
+  text-align: left;
+}
 
 /* TABLE CELLS */
 #dmg-taken td {

@@ -23,6 +23,7 @@ from c_bosses import ALL_FIGHT_NAMES, BOSSES_FROM_HTML
 from c_path import Directories, Files
 from h_datetime import MONTHS, T_DELTA
 from h_debug import Loggers
+from logs_combat_timeline import CombatTimeline, CombatEvent
 
 try:
     import _validate
@@ -55,6 +56,9 @@ CLEANER = h_cleaner.MemoryCleaner(OPENED_LOGS)
 
 LOGGER_CONNECTIONS = Loggers.connections
 LOGGER_CONNECTIONS.debug("Starting server...")
+
+# Diccionario global para mantener las instancias de CombatTimeline
+COMBAT_TIMELINES = {}
 
 def add_log_entry(ip, method, msg):
     LOGGER_CONNECTIONS.info(f"{ip:>15} | {method:<7} | {msg}")
@@ -577,6 +581,177 @@ def raid_calendar():
         HEAD=_calend.heads,
         len=len,
     )
+
+@SERVER.route("/combat_logs/<log_id>", methods=['GET'])
+def show_combat_logs(log_id):
+    report = logs_main.THE_LOGS(log_id)
+    combat_logs = report.get_combat_logs(0, len(report.LOGS))
+    return render_template(
+        'combat_logs.html',
+        COMBAT_LOGS=combat_logs,
+        LOG_ID=log_id,
+    )
+
+@SERVER.route("/reports/<report_id>/combat-timeline/")
+def combat_timeline(report_id):
+    """
+    Ruta principal para mostrar la línea de tiempo de combate
+    """
+    if not log_exists(report_id):
+        raise NotFound()
+
+    # Cargar el reporte
+    report = load_report(report_id)
+    
+    # Obtener parámetros de la URL
+    segment = request.args.get('segment')
+    boss = request.args.get('boss')
+    
+    # Crear o recuperar la instancia de CombatTimeline
+    if report_id not in COMBAT_TIMELINES:
+        COMBAT_TIMELINES[report_id] = CombatTimeline(report)
+    
+    timeline = COMBAT_TIMELINES[report_id]
+    
+    # Si se especifica un segmento específico
+    if segment and boss:
+        try:
+            segments = report.SEGMENTS[boss]
+            if segment.isdigit():
+                segment_idx = int(segment)
+                if 0 <= segment_idx < len(segments):
+                    segment_data = segments[segment_idx]
+                    timeline.load_segment(segment_data.start, segment_data.end)
+            else:
+                # Si no es un número, cargar el último segmento
+                segment_data = segments[-1]
+                timeline.load_segment(segment_data.start, segment_data.end)
+        except (KeyError, IndexError, ValueError):
+            # Si hay algún error, cargar todo el log
+            timeline.load_from_report(report)
+    else:
+        # Si no se especifica segmento, cargar todo el log
+        timeline.load_from_report(report)
+
+    # Obtener la lista de jefes y segmentos para el selector
+    boss_segments = {}
+    for boss_name, segments in report.SEGMENTS.items():
+        boss_segments[boss_name] = [
+            {
+                'index': idx,
+                'type': segment.segment_type,
+                'start': segment.start,
+                'end': segment.end,
+                'duration': segment.duration
+            }
+            for idx, segment in enumerate(segments)
+        ]
+
+    events_data = timeline.get_events(page=1)
+    return render_template(
+        'combat_timeline.html',
+        REPORT_ID=report_id,
+        events=events_data,
+        boss_segments=boss_segments,
+        current_boss=boss,
+        current_segment=segment
+    )
+
+@SERVER.route("/api/combat-logs/update", methods=['GET'])
+def update_combat_logs():
+    """
+    Endpoint API para actualizar los datos de los logs en tiempo real
+    """
+    report_id = request.args.get('report_id')
+    if not report_id or report_id not in COMBAT_TIMELINES:
+        return {"events": [], "pagination": {
+            "current_page": 1,
+            "total_pages": 1,
+            "total_events": 0,
+            "events_per_page": 100,
+            "has_next": False,
+            "has_prev": False
+        }}
+
+    timeline = COMBAT_TIMELINES[report_id]
+    print(f"Processing update request for report {report_id}")
+    
+    # Obtener página actual
+    try:
+        page = int(request.args.get('page', 1))
+    except (TypeError, ValueError):
+        page = 1
+    print(f"Requested page: {page}")
+    
+    # Manejar selección de segmento
+    boss = request.args.get('boss')
+    segment_idx = request.args.get('segment')
+    if boss and segment_idx and segment_idx.isdigit():
+        try:
+            report = load_report(report_id)
+            segments = report.SEGMENTS.get(boss, [])
+            segment_idx = int(segment_idx)
+            if 0 <= segment_idx < len(segments):
+                segment = segments[segment_idx]
+                print(f"Loading segment {segment_idx} for boss {boss}")
+                timeline.load_segment(segment.start, segment.end)
+        except Exception as e:
+            print(f"Error loading segment: {e}")
+    
+    # Aplicar filtros si existen en la solicitud
+    filter_type = request.args.get('filter_type')
+    filter_value = request.args.get('filter_value')
+    print(f"Received filter: {filter_type}={filter_value}")
+    
+    # Aplicar filtros
+    timeline.set_filter(filter_type, filter_value)
+    
+    # Obtener eventos con rango de tiempo si se especifica
+    start_time = request.args.get('start_time')
+    end_time = request.args.get('end_time')
+    
+    result = timeline.get_events(page=page, start_time=start_time, end_time=end_time)
+    print(f"Returning {len(result['events'])} events")
+    return result
+
+@SERVER.route("/api/combat-logs/segments", methods=['GET'])
+def get_boss_segments():
+    """
+    Endpoint API para obtener los segmentos de un jefe específico
+    """
+    report_id = request.args.get('report_id')
+    boss_name = request.args.get('boss')
+    
+    if not report_id or not boss_name:
+        return {"segments": []}
+
+    try:
+        report = load_report(report_id)
+        segments = report.SEGMENTS.get(boss_name, [])
+        
+        return {
+            "segments": [
+                {
+                    "index": idx,
+                    "type": segment.segment_type,
+                    "start": segment.start,
+                    "end": segment.end,
+                    "duration": segment.duration
+                }
+                for idx, segment in enumerate(segments)
+            ]
+        }
+    except Exception as e:
+        print(f"Error getting segments: {e}")
+        return {"segments": []}
+
+@SERVER.route("/api/combat-logs/event-types", methods=['GET'])
+def get_event_types():
+    """
+    Endpoint API para obtener todos los tipos de eventos disponibles
+    """
+    from logs_combat_timeline import CombatEvent
+    return {"event_types": CombatEvent.get_event_types()}
 
 # def connections():
 #     return

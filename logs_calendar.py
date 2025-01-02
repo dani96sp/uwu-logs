@@ -86,13 +86,10 @@ def normalize_filter(filter: dict):
 def get_logs_list_df_filter(df: pandas.DataFrame, filter: dict):
     print(filter)
     for filter_key, filter_value in filter.items():
-        # if filter_key == "server":
-        #     df1 = df_filter_by(df, filter_key, filter_value)
-        #     filter_value = filter_value.replace(" ", "-")
-        #     df2 = df_filter_by(df, filter_key, filter_value)
-        #     print(">>>>>>>>>> get_logs_list_df_filter")
-        #     print(filter_value)
-        df = df_filter_by(df, filter_key, filter_value)
+        if filter_key == "combat_logs":
+            df = df[df["combat_logs"].apply(lambda x: filter_value in x)]
+        else:
+            df = df_filter_by(df, filter_key, filter_value)
         if df.empty:
             break
     return df

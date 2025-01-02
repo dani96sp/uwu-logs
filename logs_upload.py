@@ -1022,6 +1022,20 @@ class CurrentUploads(dict[str, NewUpload]):
             except Exception:
                 LOGGER_UPLOADS.exception(f"CurrentUploads exception")
 
+def get_combat_logs(logs_slice: list[str]):
+    combat_logs = []
+    for line in logs_slice:
+        try:
+            timestamp, event, *details = line.split(',')
+            combat_logs.append({
+                "timestamp": timestamp,
+                "event": event,
+                "details": details
+            })
+        except ValueError:
+            continue
+    return sorted(combat_logs, key=lambda x: x["timestamp"])
+
 def main():
     q = is_fully_processed("24-08-04--19-28--Etch--Whitemane-Frostmourne")
     print(q)

@@ -40,6 +40,21 @@ def cache_wrap(func):
     return cache_inner
 
 
+def get_combat_logs(logs_slice: list[str]):
+    combat_logs = []
+    for line in logs_slice:
+        try:
+            timestamp, event, *details = line.split(',')
+            combat_logs.append({
+                "timestamp": timestamp,
+                "event": event,
+                "details": details
+            })
+        except ValueError:
+            continue
+    return sorted(combat_logs, key=lambda x: x["timestamp"])
+
+
 class THE_LOGS(
     logs_fight_separator.Fights,
     logs_spells_list.Spells,
@@ -326,3 +341,7 @@ class THE_LOGS(
     
     def get_spells(self):
         return self.SPELLS
+
+    def get_combat_logs(self, s: int, f: int):
+        logs_slice = self.LOGS[s:f]
+        return get_combat_logs(logs_slice)

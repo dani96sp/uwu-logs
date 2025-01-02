@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block add_style %}
+<style>
+#combat-logs {
+  width: 100%;
+  border-collapse: collapse;
+}
+#combat-logs th, #combat-logs td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+#combat-logs th {
+  background-color: #f2f2f2;
+  text-align: left;
+}
+</style>
+{% endblock %}
+
+{% block the_main %}
+<main>
+  <h1>Combat Logs for {{ LOG_ID }}</h1>
+  <table id="combat-logs">
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Event</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in COMBAT_LOGS %}
+      <tr>
+        <td>{{ log.timestamp }}</td>
+        <td>{{ log.event }}</td>
+        <td>{{ log.details | join(', ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

@@ -1,0 +1,398 @@
+.combat-timeline-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Estilos para el selector de segmentos */
+.segment-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: #2a2a2a;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.selector-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.selector-group label {
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.selector-group select {
+    padding: 0.5rem;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+    width: 100%;
+}
+
+.selector-group select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.selector-group select:focus {
+    outline: none;
+    border-color: #666;
+}
+
+/* Estilos para el panel de filtros */
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: #2a2a2a;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-group label {
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.filter-group input,
+.filter-group select {
+    padding: 0.5rem;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+    width: 100%;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    outline: none;
+    border-color: #666;
+}
+
+.filter-button {
+    padding: 0.5rem 1rem;
+    background-color: #444;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    align-self: flex-end;
+    margin-top: auto;
+    min-width: 120px;
+}
+
+.filter-button:hover {
+    background-color: #555;
+}
+
+/* Estilos para la tabla de eventos */
+.combat-log-table-container {
+    overflow-x: auto;
+    background-color: #2a2a2a;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-height: calc(100vh - 400px);
+    overflow-y: auto;
+}
+
+#combat-log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+#combat-log-table th {
+    background-color: #333;
+    color: #fff;
+    text-align: left;
+    padding: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+#combat-log-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #444;
+    color: #ccc;
+}
+
+.event-row {
+    transition: background-color 0.2s;
+}
+
+.event-row:hover {
+    background-color: #333;
+}
+
+/* Estilos específicos por tipo de evento */
+.event-row[data-type="TYPE_DAMAGE"] {
+    color: #ff4444;
+}
+
+.event-row[data-type="TYPE_HEAL"] {
+    color: #44ff44;
+}
+
+.event-row[data-type="TYPE_DISPEL"] {
+    color: #4444ff;
+}
+
+.event-row[data-type="TYPE_INTERRUPT"] {
+    color: #ff44ff;
+}
+
+.event-row[data-type="TYPE_AURA_APPLIED"] {
+    color: #44ffff;
+}
+
+.event-row[data-type="TYPE_AURA_REMOVED"] {
+    color: #ffff44;
+}
+
+.event-row[data-type="TYPE_CAST_START"] {
+    color: #ff8844;
+}
+
+.event-row[data-type="TYPE_CAST_SUCCESS"] {
+    color: #88ff44;
+}
+
+/* Estilos para los controles de paginación */
+.pagination-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: #2a2a2a;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pagination-info {
+    color: #ccc;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.page-button {
+    padding: 0.5rem 1rem;
+    background-color: #444;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    min-width: 100px;
+    transition: background-color 0.2s;
+}
+
+.page-button:hover:not(:disabled) {
+    background-color: #555;
+}
+
+.page-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-input-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.page-input-group input {
+    width: 60px;
+    padding: 0.5rem;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+}
+
+.page-input-group input:focus {
+    outline: none;
+    border-color: #666;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .selector-group,
+    .filter-group {
+        width: 100%;
+        min-width: unset;
+    }
+    
+    .filter-button {
+        width: 100%;
+        margin-top: 1rem;
+    }
+    
+    #combat-log-table {
+        font-size: 0.8rem;
+    }
+    
+    #combat-log-table th,
+    #combat-log-table td {
+        padding: 0.5rem;
+    }
+    
+    .combat-log-table-container {
+        max-height: calc(100vh - 500px);
+    }
+
+    .pagination-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .page-button {
+        width: 100%;
+    }
+
+    .page-input-group {
+        justify-content: center;
+        margin: 0.5rem 0;
+    }
+} 
+
+/* Contenedor del log de combate */
+.combat-log-container {
+    background-color: #0a0a0a;
+    border: 1px solid #333;
+    padding: 10px;
+    margin: 10px 0;
+    height: 600px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.combat-log-events {
+    color: #fff;
+}
+
+.event-line {
+    padding: 2px 4px;
+    white-space: nowrap;
+}
+
+.event-line:hover {
+    background-color: #1a1a1a;
+}
+
+/* Timestamp */
+.timestamp {
+    color: #666;
+    margin-right: 5px;
+}
+
+/* Nombres de jugadores y NPCs */
+.player-name {
+    font-weight: bold;
+}
+
+.npc-name {
+    color: #aaa;
+}
+
+/* Colores de escuela de magia */
+.school-0x1 { color: #FFFF00; }  /* Physical */
+.school-0x2 { color: #FFE680; }  /* Holy */
+.school-0x4 { color: #FF8000; }  /* Fire */
+.school-0x8 { color: #4DFF4D; }  /* Nature */
+.school-0x10 { color: #80FFFF; } /* Frost */
+.school-0x20 { color: #8080FF; } /* Shadow */
+.school-0x40 { color: #FF80FF; } /* Arcane */
+
+/* Cantidades y críticos */
+.amount {
+    margin: 0 5px;
+}
+
+/* Daño a NPCs */
+.amount.npc {
+    color: #e7da2a; /* Amarillo dorado oscuro para daño normal a NPCs */
+}
+
+.amount.npc.critical {
+    color: #ffab6d; /* Melocotón claro para críticos a NPCs */
+}
+
+/* Daño a jugadores */
+.amount.player {
+    color: #FF6666; /* Rojo más claro para daño normal a jugadores */
+}
+
+.amount.player.critical {
+    color: #CC0000; /* Rojo más oscuro para críticos a jugadores */
+}
+
+/* Curación */
+.amount.heal {
+    color: #7bff7b; /* Verde para curación normal */
+}
+
+.amount.heal.critical {
+    color: #57d957; /* Verde más oscuro para curación crítica */
+}
+
+/* Información extra (absorb, resist, etc) */
+.extra {
+    color: #888;
+    font-size: 0.9em;
+}
+
+/* Espaciado entre elementos */
+.spell-name {
+    margin: 0 5px;
+}
+
+.source, .target {
+    margin: 0 5px;
+}
+
+/* Colores de clase de WoW */
+.class-death-knight { color: #C41E3A; }  /* Rojo */
+.class-druid { color: #FF7C0A; }        /* Naranja */
+.class-hunter { color: #AAD372; }       /* Verde claro */
+.class-mage { color: #68CCEF; }         /* Azul claro */
+.class-paladin { color: #F48CBA; }      /* Rosa */
+.class-priest { color: #FFFFFF; }        /* Blanco */
+.class-rogue { color: #FFF468; }        /* Amarillo */
+.class-shaman { color: #0070DD; }       /* Azul */
+.class-warlock { color: #9482C9; }      /* Morado */
+.class-warrior { color: #C69B6D; }      /* Marrón */ 
